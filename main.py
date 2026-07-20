@@ -145,6 +145,13 @@ def main():
         config["llm_config"]["model"] = args.model
     if args.key:
         config["llm_config"]["api_key"] = args.key
+    # Fall back to environment variables for credentials (never stored in config file)
+    if not config["llm_config"].get("model"):
+        config["llm_config"]["model"] = os.environ.get("LATEXTRANS_MODEL", "")
+    if not config["llm_config"].get("api_key"):
+        config["llm_config"]["api_key"] = os.environ.get("LATEXTRANS_API_KEY", "")
+    if not config["llm_config"].get("base_url"):
+        config["llm_config"]["base_url"] = os.environ.get("LATEXTRANS_BASE_URL", "")
     if args.source:
         config["tex_sources_dir"] = args.source
     if args.output:

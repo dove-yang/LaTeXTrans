@@ -23,6 +23,8 @@ class ParserAgent(BaseToolAgent):
         self.model = config["llm_config"].get("model", "gpt-4o")
         self.base_url = config["llm_config"].get("base_url", None)
         self.API_KEY = config["llm_config"].get("api_key", None)
+        self.reasoning_effort = config["llm_config"].get("reasoning_effort", None)
+        self.thinking = config["llm_config"].get("thinking", None)
 
     def execute(self) -> Any:
         pm.init_prompts(self.config["source_language"], self.config["target_language"])
@@ -98,16 +100,20 @@ class ParserAgent(BaseToolAgent):
             # "max_length": 100000,
             "max_tokens": 50
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
             "Content-Type": "application/json"
         }
-        
-        
+
+
         for attempt in range(1, 4):
             try:
-                response = requests.post(self.base_url, json=payload, headers=headers, timeout=100)
+                response = requests.post(self.base_url, json=payload, headers=headers, timeout=600)
                 response.raise_for_status()  
                 result = response.json()
                 output = result["choices"][0]["message"]["content"].strip()

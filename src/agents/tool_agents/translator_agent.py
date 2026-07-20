@@ -37,6 +37,8 @@ class TranslatorAgent(BaseToolAgent):
         self.model = config["llm_config"].get("model", "gpt-4o")
         self.base_url = config["llm_config"].get("base_url", None)
         self.API_KEY = config["llm_config"].get("api_key", None)
+        self.reasoning_effort = config["llm_config"].get("reasoning_effort", None)
+        self.thinking = config["llm_config"].get("thinking", None)
         self.user_term = config.get("user_term", None)
         self.target_language = config.get("target_language", "ch")
         self.category = config.get("category", None)
@@ -571,8 +573,12 @@ class TranslatorAgent(BaseToolAgent):
                 {"role": "user", "content": f"{text}"}
             ],
             "temperature": 0.7,
-            "max_new_tokens": 8192
+            "max_new_tokens": 32768
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
@@ -581,7 +587,7 @@ class TranslatorAgent(BaseToolAgent):
 
         for attempt in range(1, 4):
             try:
-                async with session.post(self.base_url, json=payload, headers=headers, timeout=100) as response:
+                async with session.post(self.base_url, json=payload, headers=headers, timeout=600) as response:
                     response.raise_for_status()
                     result = await response.json()
                     return result["choices"][0]["message"]["content"].strip()
@@ -622,8 +628,12 @@ class TranslatorAgent(BaseToolAgent):
             ],
             "temperature": 0.7,
             # "max_length": 100000,
-            "max_new_tokens": 8192
+            "max_new_tokens": 32768
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
@@ -632,7 +642,7 @@ class TranslatorAgent(BaseToolAgent):
 
         for attempt in range(1, 4):
             try:
-                async with session.post(self.base_url, json=payload, headers=headers, timeout=100) as response:
+                async with session.post(self.base_url, json=payload, headers=headers, timeout=600) as response:
                     response.raise_for_status()
                     result = await response.json()
                     return result["choices"][0]["message"]["content"].strip()
@@ -677,8 +687,12 @@ class TranslatorAgent(BaseToolAgent):
             ],
             "temperature": 0.7,
             # "max_length": 100000,
-            "max_new_tokens": 8192
+            "max_new_tokens": 32768
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
@@ -687,7 +701,7 @@ class TranslatorAgent(BaseToolAgent):
 
         for attempt in range(1, 4):
             try:
-                async with session.post(self.base_url, json=payload, headers=headers, timeout=100) as response:
+                async with session.post(self.base_url, json=payload, headers=headers, timeout=600) as response:
                     response.raise_for_status()
                     result = await response.json()
                     return result["choices"][0]["message"]["content"].strip()
@@ -727,6 +741,10 @@ class TranslatorAgent(BaseToolAgent):
             # "max_length": 100000,
             # "max_tokens": 50
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
@@ -735,7 +753,7 @@ class TranslatorAgent(BaseToolAgent):
 
         for attempt in range(1, 4):
             try:
-                async with session.post(self.base_url, json=payload, headers=headers, timeout=100) as response:
+                async with session.post(self.base_url, json=payload, headers=headers, timeout=600) as response:
                     response.raise_for_status()
                     result = await response.json()
                     return result["choices"][0]["message"]["content"].strip()
@@ -765,24 +783,28 @@ class TranslatorAgent(BaseToolAgent):
             ],
             "temperature": 0.7,
             # "max_length": 100000,
-            "max_new_tokens": 8192
+            "max_new_tokens": 32768
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
             "Content-Type": "application/json"
         }
-        
+
         for attempt in range(1, 4):
             try:
-                response = requests.post(self.base_url, json=payload, headers=headers, timeout=100)
-                response.raise_for_status()  
+                response = requests.post(self.base_url, json=payload, headers=headers, timeout=600)
+                response.raise_for_status()
                 result = response.json()
                 return result["choices"][0]["message"]["content"].strip()
             except requests.exceptions.RequestException as e:
                 if attempt < 3:
                     print(f"{e}")
-                    time.sleep(3)  
+                    time.sleep(3)
                 else:
                     print("Warning: failed to summarize text, set N/A.")
                     return "N/A"
@@ -805,24 +827,28 @@ class TranslatorAgent(BaseToolAgent):
             ],
             "temperature": 0.7,
             # "max_length": 100000,
-            "max_new_tokens": 8192
+            "max_new_tokens": 32768
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
 
         headers = {
             "Authorization": f"Bearer {self.API_KEY}",
             "Content-Type": "application/json"
         }
-        
+
         for attempt in range(1, 4):
             try:
-                response = requests.post(self.base_url, json=payload, headers=headers, timeout=100)
-                response.raise_for_status()  
+                response = requests.post(self.base_url, json=payload, headers=headers, timeout=600)
+                response.raise_for_status()
                 result = response.json()
                 return result["choices"][0]["message"]["content"].strip()
             except requests.exceptions.RequestException as e:
                 if attempt < 3:
                     print(f"{e}")
-                    time.sleep(3)  
+                    time.sleep(3)
                 else:
                     print("Warning: failed to refine summary, set N/A.")
                     return "N/A"
